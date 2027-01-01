@@ -156,6 +156,11 @@ static void frontend_save_load(obs_data_t *save_data, bool saving, void *)
 		}
 		source_docks.clear();
 
+		// The cleanup of the previous scene collection stopped following removed sources
+		source_dock_shutting_down.store(false);
+		signal_handler_disconnect(obs_get_signal_handler(), "source_remove", source_remove, nullptr);
+		signal_handler_connect(obs_get_signal_handler(), "source_remove", source_remove, nullptr);
+
 		obs_data_t *obj = obs_data_get_obj(save_data, "source-dock");
 		if (obj) {
 			main_window->setCorner(Qt::TopLeftCorner, obs_data_get_bool(obj, "corner_tl") ? Qt::LeftDockWidgetArea
@@ -1715,6 +1720,7 @@ void SourceDock::EnableShowActive()
 			replaceWidget(indexOf(preview), activeFrame);
 			activeFrame->setVisible(true);
 			activeFrame->layout()->addWidget(preview);
+			preview->setVisible(true);
 			ActiveChanged();
 			return;
 		}
@@ -1724,6 +1730,7 @@ void SourceDock::EnableShowActive()
 		activeFrame->setLayout(l);
 		replaceWidget(indexOf(preview), activeFrame);
 		l->addWidget(preview);
+		preview->setVisible(true);
 		ActiveChanged();
 		signal_handler_t *sh = obs_source_get_signal_handler(source);
 		if (sh) {
@@ -1773,6 +1780,7 @@ void SourceDock::DisableShowActive()
 	if (activeFrame) {
 		if (preview && preview->isVisibleTo(this) && activeFrame->isVisibleTo(this)) {
 			replaceWidget(indexOf(activeFrame), preview);
+			preview->setVisible(true);
 		}
 		activeFrame->setVisible(false);
 	}
@@ -2001,7 +2009,7 @@ void SourceDock::DisableProperties()
 
 bool SourceDock::PropertiesEnabled()
 {
-	return propertiesButton != nullptr && propertiesButton->isVisible();
+	return propertiesButton != nullptr && propertiesButton->isVisibleTo(this);
 }
 
 void SourceDock::EnableFilters()

@@ -6,9 +6,15 @@
 #include <QGridLayout>
 #include <QLabel>
 #include <QMainWindow>
+#include <QTimer>
 #include <qtextedit.h>
 
 #include "obs.h"
+
+#include <vector>
+
+class QPushButton;
+class SourceDock;
 
 class SourceDockSettingsDialog : public QDialog {
 	Q_OBJECT
@@ -28,19 +34,35 @@ class SourceDockSettingsDialog : public QDialog {
 	QCheckBox *filtersCheckBox;
 	QCheckBox *textInputCheckBox;
 
+	QPushButton *addButton = nullptr;
+	QLabel *hintLabel = nullptr;
+	bool inputRowLinked = false;
+	std::vector<bool> newDockOptions;
+
 	int selectBoxColumn;
 
+	// Collects the changes of a burst, such as loading a scene collection
+	QTimer refreshTimer;
+
 	static bool AddSource(void *data, obs_source_t *source);
+	static void SourcesChanged(void *data, calldata_t *call_data);
+	static void SourceRenamed(void *data, calldata_t *call_data);
+	void RefreshSources();
 
 	void AddClicked();
 	void DeleteClicked();
 	void SelectAllChanged();
+	std::vector<QCheckBox *> InputCheckBoxes();
+	SourceDock *InputRowDock();
+	void InputCheckBoxChanged(size_t option);
 
 public:
 	SourceDockSettingsDialog(QMainWindow *parent = nullptr);
 	~SourceDockSettingsDialog();
 public slots:
 	void RefreshTable();
+	void SyncInputRow();
+	void RefreshAll();
 
 protected:
 	virtual void mouseDoubleClickEvent(QMouseEvent *event) override;
