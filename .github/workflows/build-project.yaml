@@ -1,6 +1,11 @@
 name: Build Project
 on:
   workflow_call:
+    inputs:
+      buildMacOS:
+        description: Also build for macOS
+        type: boolean
+        default: false
     outputs:
       pluginName:
         description: Project name detected by parsing build spec file
@@ -77,8 +82,9 @@ jobs:
   macos-build:
     name: Build for macOS 🍏
     runs-on: macos-26
-    # Optional: GitHub often has no macOS runner available, which must not block the other platforms
-    continue-on-error: true
+    # GitHub often has no macOS runner available. That fails the whole run even with
+    # continue-on-error, so macOS is only built on request (Dispatch workflow).
+    if: inputs.buildMacOS
     needs: check-event
     defaults:
       run:
