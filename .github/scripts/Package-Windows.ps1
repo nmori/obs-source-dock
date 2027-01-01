@@ -73,8 +73,9 @@ function Package {
         throw 'InnoSetup install script not found. Run the build script or the CMake build and install procedures first.'
     }
 
-    Copy-Item -Path "${ProjectRoot}/release/${Configuration}/${ProductName}/bin" -Destination "${ProjectRoot}/release/Package/obs-plugins" -Recurse
-    Copy-Item -Path "${ProjectRoot}/release/${Configuration}/${ProductName}/data" -Destination "${ProjectRoot}/release/Package/data/obs-plugins/${ProductName}" -Recurse
+    # OBS Studio 33+ layout: extract into %ProgramData%/obs-studio/plugins
+    New-Item -ItemType Directory -Force -Path "${ProjectRoot}/release/Package" | Out-Null
+    Copy-Item -Path "${ProjectRoot}/release/${Configuration}/${ProductName}" -Destination "${ProjectRoot}/release/Package" -Recurse -Force
     Copy-Item "${IsccFile}" -Destination "${ProjectRoot}/release"
     Copy-Item "${ProjectRoot}/media/icon.ico" -Destination "${ProjectRoot}/release"
 
@@ -85,14 +86,6 @@ function Package {
     Pop-Location -Stack BuildTemp
 
     Log-Group "Archiving ${ProductName}..."
-    $CompressArgs = @{
-        Path = (Get-ChildItem -Path "${ProjectRoot}/release/${Configuration}" -Exclude "${OutputName}*.*")
-        CompressionLevel = 'Optimal'
-        DestinationPath = "${ProjectRoot}/release/${OutputName}-programdata.zip"
-        Verbose = ($Env:CI -ne $null)
-    }
-    Compress-Archive -Force @CompressArgs
-
     $CompressArgs = @{
         Path = (Get-ChildItem -Path "${ProjectRoot}/release/Package" -Exclude "${OutputName}*.*")
         CompressionLevel = 'Optimal'

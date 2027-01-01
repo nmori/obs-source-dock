@@ -1,0 +1,16 @@
+{
+  "display_name": "@PLUGIN_DISPLAY_NAME@",
+  "id": "@PROJECT_NAME@",
+  "name": "@PROJECT_NAME@",
+  "version": "@PLUGIN_VERSION@",
+  "os_arch": "windows-x64",
+  "description": "Create source docks with preview and controls",
+  "long_description": "",
+  "urls": {
+    "repository": "https://github.com/nmori/obs-source-dock",
+    "website": "@PLUGIN_WEBSITE@",
+    "support": "https://github.com/nmori/obs-source-dock/issues"
+  },
+  "has_banner": false,
+  "has_icon": false
+}

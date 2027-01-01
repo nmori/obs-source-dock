@@ -351,7 +351,7 @@ void update_active(void *param)
 	UNUSED_PARAMETER(param);
 	std::map<obs_source_t *, int> source_active;
 	for (const auto &it : source_docks) {
-		if (it->ShowActiveEnabled())
+		if (it->ShowActiveEnabled() && it->GetSource())
 			source_active[it->GetSource()] = ACTIVE_NONE;
 	}
 	if (source_active.empty())
@@ -738,6 +738,12 @@ void SourceDock::SetMute(bool muted)
 
 void SourceDock::ActiveChanged()
 {
+	// A "current selected source" dock has no source until something is selected
+	if (!source) {
+		SetActive(ACTIVE_NONE);
+		return;
+	}
+
 	int active = ACTIVE_NONE;
 
 	if (auto *preview = obs_frontend_get_current_preview_scene()) {
@@ -2182,7 +2188,7 @@ void SourceDock::EnableTextInput()
 	}
 	textInputTimer->start(1000);
 
-	if (strncmp(obs_source_get_id(source), "text_", 5) == 0)
+	if (source && strncmp(obs_source_get_id(source), "text_", 5) == 0)
 		textInput->setFocus();
 }
 
