@@ -27,7 +27,8 @@ jobs:
 
   create-release:
     name: Create Release 🛫
-    if: github.ref_type == 'tag'
+    # Also runs without the optional macOS build
+    if: ${{ !cancelled() && github.ref_type == 'tag' && needs.build-project.outputs.requiredBuildsPassed == 'true' }}
     runs-on: ubuntu-24.04
     needs: build-project
     defaults:

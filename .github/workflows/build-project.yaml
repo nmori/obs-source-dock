@@ -5,6 +5,9 @@ on:
       pluginName:
         description: Project name detected by parsing build spec file
         value: ${{ jobs.check-event.outputs.pluginName }}
+      requiredBuildsPassed:
+        description: True if all builds except the optional macOS build succeeded
+        value: ${{ jobs.required-builds.outputs.passed }}
 jobs:
   check-event:
     name: Check GitHub Event Data 🔎
@@ -74,6 +77,8 @@ jobs:
   macos-build:
     name: Build for macOS 🍏
     runs-on: macos-26
+    # Optional: GitHub often has no macOS runner available, which must not block the other platforms
+    continue-on-error: true
     needs: check-event
     defaults:
       run:
@@ -174,6 +179,17 @@ jobs:
         with:
           path: ${{ github.workspace }}/.ccache
           key: ${{ runner.os }}-ccache-${{ needs.check-event.outputs.config }}
+
+  required-builds:
+    name: Check Required Builds ☑️
+    runs-on: ubuntu-24.04
+    needs: [ubuntu-build, windows-build]
+    outputs:
+      passed: ${{ steps.result.outputs.passed }}
+    steps:
+      - name: Report Result ☑️
+        id: result
+        run: echo 'passed=true' >> $GITHUB_OUTPUT
 
   ubuntu-build:
     name: Build for Ubuntu 🐧
